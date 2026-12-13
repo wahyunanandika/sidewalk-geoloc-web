@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchClasses, type ClassInfo } from "./api";
 import type { Dict } from "./i18n";
 import { FlowDiagram, GpsDiagram, PhoneNeeds, ShootingDiagram } from "./Illustrations";
 import { CONFIG } from "./config";
@@ -16,6 +17,15 @@ export function onboardingSeen(): boolean {
 export default function Onboarding({ t, onClose }: { t: Dict; onClose: () => void }) {
   const [i, setI] = useState(0);
   const [dontShow, setDontShow] = useState(false);
+  const [classes, setClasses] = useState<ClassInfo[]>([]);
+
+  useEffect(() => {
+    // daftar kelas langsung dari model di backend; kalau gagal, pakai daftar yang sudah diketahui
+    fetchClasses().then(setClasses).catch(() => setClasses([]));
+  }, []);
+  const classList: ClassInfo[] = classes.length
+    ? classes
+    : Object.keys(t.classNames).map((name) => ({ name, color: "#8a968f" }));
 
   const slides = [
     {
@@ -28,6 +38,30 @@ export default function Onboarding({ t, onClose }: { t: Dict; onClose: () => voi
             <img src="img/qgis_172550.jpg" alt="" />
           </div>
           <p className="cap">{t.s1Cap}</p>
+        </>
+      ),
+    },
+    {
+      title: t.sDetTitle,
+      body: (
+        <>
+          <p>{t.sDetBody}</p>
+          <div className="pair">
+            <figure>
+              <img src="img/example_seg.jpg" alt="" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
+              <figcaption>{t.sDetSeg}</figcaption>
+            </figure>
+            <figure>
+              <img src="img/example_det.jpg" alt="" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
+              <figcaption>{t.sDetDet}</figcaption>
+            </figure>
+          </div>
+          <h3 className="mini">{t.sDetClasses}</h3>
+          <div className="chips">
+            {classList.map((c) => (
+              <span className="chip" key={c.name}><i style={{ background: c.color }} />{t.classNames[c.name] || c.name}</span>
+            ))}
+          </div>
         </>
       ),
     },

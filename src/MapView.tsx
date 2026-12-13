@@ -63,7 +63,7 @@ export default function MapView({ t, cameras, obstacles }: { t: Dict; cameras: C
     for (const o of obstacles) {
       const good = o.diff_m != null && o.diff_m <= 1;
       L.circleMarker([o.lat, o.lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: good ? "#1f8a4c" : "#d9482b", fillOpacity: 0.95 })
-        .bindPopup(`<b>${esc(o.name)}</b><br>${t.thConf}: ${o.conf.toFixed(2)}<br>${t.thDist}: ${o.dist_m.toFixed(1)}<br>${t.thDiff}: ${o.diff_m == null ? "–" : o.diff_m.toFixed(2)}<br><small>${esc(o.image)}</small>`)
+        .bindPopup(`<b>${esc(t.classNames[o.name] || o.name)}</b><br>${t.thConf}: ${o.conf.toFixed(2)}<br>${t.thDist}: ${o.dist_m.toFixed(1)}<br>${t.thDiff}: ${o.diff_m == null ? "–" : o.diff_m.toFixed(2)}<br><small>${esc(o.image)}</small>`)
         .addTo(g);
       pts.push([o.lat, o.lon]);
     }

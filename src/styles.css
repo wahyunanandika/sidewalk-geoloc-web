@@ -132,3 +132,18 @@ figcaption, .cap { font-size: .8rem; color: var(--muted); margin-top: 4px; }
   .modal-foot { grid-template-columns: 1fr; justify-items: center; }
   .nav { justify-content: center; }
 }
+
+/* ---------- hasil segmentasi & deteksi ---------- */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 860px) { .duo { grid-template-columns: 1fr; } }
+.duo figure { margin: 0; }
+.duo figcaption { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+.legend-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: #fafcfa; }
+.legend-box h4 { margin: 4px 0 6px; font-size: .85rem; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: .82rem; }
+.chip i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.chip b { font-weight: 600; color: var(--muted); }
+.drop-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: .85rem; }
+.num { display: inline-block; min-width: 20px; text-align: center; border-radius: 4px; font-size: .75rem; font-weight: 700; margin-right: 6px; color: #000; }
+h3.mini { font-size: .9rem; margin: 8px 0 6px; color: var(--muted); }

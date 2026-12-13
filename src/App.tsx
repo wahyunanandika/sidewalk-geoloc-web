@@ -3,7 +3,8 @@ import exifr from "exifr";
 import { DICTS, type Lang } from "./i18n";
 import Onboarding, { onboardingSeen } from "./Onboarding";
 import MapView from "./MapView";
-import { errMessage, exportResult, processPhotos, utmZone, type Result } from "./api";
+import { errMessage, exportResult, processPhotos, utmZone, type Detection, type Result } from "./api";
+import type { Dict } from "./i18n";
 import { CONFIG } from "./config";
 
 const MAX_PHOTOS = 5;
@@ -221,7 +222,17 @@ export default function App() {
                   </div>
                   {p.status === "no_gps_heading" && <p className="error">{t.statusNoGps}</p>}
                   {p.status === "no_focal" && <p className="error">{t.statusNoFocal}</p>}
-                  <img className="det" src={p.image} alt={p.name} />
+                  <div className="duo">
+                    <figure>
+                      <img className="det" src={p.image_seg} alt="" />
+                      <figcaption>{t.segCaption}</figcaption>
+                    </figure>
+                    <figure>
+                      <img className="det" src={p.image_det} alt="" />
+                      <figcaption>{t.detCaption}</figcaption>
+                    </figure>
+                  </div>
+                  {p.detections.length > 0 && <Legend t={t} dets={p.detections} maxDist={maxDist} />}
                   {rows.length > 0 && (
                     <div className="table-wrap">
                       <table>
@@ -229,7 +240,7 @@ export default function App() {
                         <tbody>
                           {rows.map((o, k) => (
                             <tr key={k}>
-                              <td>{o.name}</td><td>{o.conf.toFixed(2)}</td><td>{o.dist_m.toFixed(1)}</td>
+                              <td>{t.classNames[o.name] || o.name}</td><td>{o.conf.toFixed(2)}</td><td>{o.dist_m.toFixed(1)}</td>
                               <td className={o.diff_m != null && o.diff_m <= 1 ? "ok" : "warn"}>{o.diff_m == null ? "–" : o.diff_m.toFixed(2)}</td>
                               <td>{o.lat.toFixed(7)}</td><td>{o.lon.toFixed(7)}</td>
                             </tr>
@@ -265,6 +276,44 @@ export default function App() {
       </footer>
 
       {showGuide && <Onboarding t={t} onClose={() => setShowGuide(false)} />}
+    </div>
+  );
+}
+
+function Legend({ t, dets, maxDist }: { t: Dict; dets: Detection[]; maxDist: number }) {
+  const groups = new Map<string, { color: string; total: number; mapped: number }>();
+  for (const d of dets) {
+    const g = groups.get(d.name) || { color: d.color, total: 0, mapped: 0 };
+    g.total += 1;
+    if (d.status === "mapped") g.mapped += 1;
+    groups.set(d.name, g);
+  }
+  const dropped = dets.filter((d) => d.status !== "mapped");
+  return (
+    <div className="legend-box">
+      <h4>{t.foundTitle}</h4>
+      <div className="chips">
+        {[...groups.entries()].map(([name, g]) => (
+          <span className="chip" key={name}>
+            <i style={{ background: g.color }} />
+            {t.classNames[name] || name} <b>{g.mapped}/{g.total}</b>
+          </span>
+        ))}
+      </div>
+      {dropped.length > 0 && (
+        <>
+          <h4>{t.notMappedTitle}</h4>
+          <ul className="drop-list">
+            {dropped.map((d) => (
+              <li key={d.n}>
+                <span className="num" style={{ background: d.color }}>{d.n}</span>
+                {t.classNames[d.name] || d.name} ({d.conf.toFixed(2)}): {t.reason[d.status] || d.status}
+                {d.status === "too_far" && d.dist_m != null ? ` (${d.dist_m.toFixed(1)} m > ${maxDist} m)` : ""}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

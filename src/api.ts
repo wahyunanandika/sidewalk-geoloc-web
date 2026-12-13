@@ -3,8 +3,14 @@
 // yang diblokir CORS saat web di-host di domain lain (mis. Netlify).
 import { CONFIG } from "./config";
 
+export type Detection = {
+  n: number; name: string; conf: number; color: string; dist_m: number | null;
+  status: "mapped" | "low_conf" | "off_sidewalk" | "above_horizon" | "too_far" | "not_checked";
+};
+export type ClassInfo = { name: string; color: string };
 export type Photo = {
-  name: string; status: "ok" | "no_gps_heading" | "no_focal"; n_obs: number; image: string;
+  name: string; status: "ok" | "no_gps_heading" | "no_focal"; n_obs: number;
+  image_seg: string; image_det: string; detections: Detection[];
   camera?: string; f_px?: number; f_src?: string; heading?: number; decl?: number; method?: string;
   h_fit?: number; scale?: number; pitch_fit?: number; make?: string; model?: string;
 };
@@ -101,6 +107,11 @@ export async function exportResult(res: Result, crs: "wgs84" | "utm", fmt: "gpkg
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+export async function fetchClasses(): Promise<ClassInfo[]> {
+  if (CONFIG.mockResultUrl) return [];
+  return (await call("classes", [])) as ClassInfo[];
 }
 
 export { errMessage };
