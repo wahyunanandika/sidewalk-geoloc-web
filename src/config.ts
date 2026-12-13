@@ -1,5 +1,6 @@
 export type AppConfig = {
   apiSpace: string;
+  apiUrl: string;
   esriApiKey: string;
   repoUrl: string;
   paperUrl: string;
@@ -12,6 +13,7 @@ declare global {
 
 export const CONFIG: AppConfig = {
   apiSpace: "wahyunan/sidewalk-obstacle-geolocation-api",
+  apiUrl: "",
   esriApiKey: "",
   repoUrl: "https://github.com/wahyunanandika/sidewalk-obstacle-geolocation",
   paperUrl: "https://isprs-archives.copernicus.org/articles/XLIX-B2-2026/1117/2026/",
