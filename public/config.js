@@ -1,8 +1,9 @@
-// Konfigurasi yang bisa diubah langsung di Hugging Face (tab Files -> config.js -> Edit), tanpa build ulang.
+// Konfigurasi web. Ubah file ini lalu push ke GitHub; Netlify build ulang otomatis.
 window.APP_CONFIG = {
   // Nama Space backend (ZeroGPU), format "user/nama-space"
   apiSpace: "wahyunan/sidewalk-obstacle-geolocation-api",
-  // API key ArcGIS Developer (gratis) untuk peta satelit. Kosongkan = hanya peta OSM.
+  // Key ArcGIS untuk peta satelit. JANGAN diisi di sini: diisi otomatis saat build dari
+  // environment variable ESRI_API_KEY di Netlify. Kosong = hanya peta OSM.
   esriApiKey: "",
   // Link ke repo dan paper
   repoUrl: "https://github.com/wahyunanandika/sidewalk-obstacle-geolocation",
